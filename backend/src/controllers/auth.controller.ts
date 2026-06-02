@@ -5,9 +5,9 @@ import { env } from '../config/env.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const signup = asyncHandler(async (req: Request, res: Response) => {
-  const { username, email, password } = req.body; // ADDED email
+  const { username, email, password } = req.body;
 
-  const user = await UserModel.create({ username, email, password }); // ADDED email
+  const user = await UserModel.create({ username, email, password });
 
   res.status(201).json({
     success: true,
@@ -15,7 +15,7 @@ export const signup = asyncHandler(async (req: Request, res: Response) => {
     data: {
       userId: user._id,
       username: user.username,
-      email: user.email, // ADDED email
+      email: user.email,
     },
   });
 });
@@ -23,7 +23,6 @@ export const signup = asyncHandler(async (req: Request, res: Response) => {
 export const signin = asyncHandler(async (req: Request, res: Response) => {
   const { username, email, password } = req.body;
 
-  // Find user by username OR email (whichever is provided)
   const user = await UserModel.findOne({
     $or: [
       { username: username },
@@ -39,10 +38,11 @@ export const signin = asyncHandler(async (req: Request, res: Response) => {
     return;
   }
 
+  // ✅ FIX: Cast expiresIn to proper type
   const token = jwt.sign(
     { _id: user._id.toString() },
     env.JWT_SECRET,
-    { expiresIn: env.JWT_EXPIRES_IN }
+    { expiresIn: env.JWT_EXPIRES_IN as string } // Cast to string
   );
 
   res.json({
@@ -58,4 +58,3 @@ export const signin = asyncHandler(async (req: Request, res: Response) => {
     },
   });
 });
-

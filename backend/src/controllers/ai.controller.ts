@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { ContentModel } from '../models/Content.js';
-import { groqAI } from '../services/groq.service.js';
+import { groqAI } from '../services/groq.service.js'; // For Q&A, summarization, tags
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { AppError } from '../middleware/errorHandler.js';
 
@@ -21,7 +21,7 @@ export const generateSummary = asyncHandler(async (req: Request, res: Response) 
     ? `${content.title}\n\n${content.description}`
     : content.title;
 
-  const summary = await groqAI.summarizeContent(textToSummarize, 100); // CHANGED
+  const summary = await groqAI.summarizeContent(textToSummarize, 100); // Use Groq
 
   content.description = summary;
   await content.save();
@@ -50,7 +50,7 @@ export const extractTags = asyncHandler(async (req: Request, res: Response) => {
     ? `${content.title}\n\n${content.description}`
     : content.title;
 
-  const suggestedTags = await groqAI.extractTags(textToAnalyze, 5); // CHANGED
+  const suggestedTags = await groqAI.extractTags(textToAnalyze, 5); // Use Groq
 
   res.json({
     success: true,
@@ -58,7 +58,6 @@ export const extractTags = asyncHandler(async (req: Request, res: Response) => {
     data: { suggestedTags },
   });
 });
-
 
 /**
  * Semantic search using embeddings
@@ -86,6 +85,7 @@ export const semanticSearch = asyncHandler(async (req: Request, res: Response) =
     return;
   }
 
+  // Use Hugging Face for semantic search (embeddings)
   const results = await huggingfaceAI.semanticSearch(query, contentsWithEmbeddings, 10);
 
   res.json({
@@ -93,7 +93,7 @@ export const semanticSearch = asyncHandler(async (req: Request, res: Response) =
     message: 'Search completed successfully',
     data: {
       query,
-      results: results.map(r => ({
+      results: results.map((r: any) => ({ // ✅ Fix type error
         ...r.content.toObject(),
         similarityScore: r.similarity,
       })),
@@ -128,7 +128,7 @@ export const askAI = asyncHandler(async (req: Request, res: Response) => {
     return;
   }
 
-  const answer = await groqAI.queryContent(question, contents); // CHANGED
+  const answer = await groqAI.queryContent(question, contents); // Use Groq
 
   res.json({
     success: true,
@@ -154,6 +154,7 @@ export const generateEmbeddings = asyncHandler(async (req: Request, res: Respons
     ? `${content.title}\n${content.description}`
     : content.title;
 
+  // Use Hugging Face for embeddings
   const embedding = await huggingfaceAI.generateEmbedding(textToEmbed);
 
   content.embedding = embedding;
@@ -197,6 +198,7 @@ export const batchGenerateEmbeddings = asyncHandler(async (req: Request, res: Re
         ? `${content.title}\n${content.description}`
         : content.title;
       
+      // Use Hugging Face for embeddings
       const embedding = await huggingfaceAI.generateEmbedding(textToEmbed);
       content.embedding = embedding;
       await content.save();
@@ -226,7 +228,7 @@ export const getContentSuggestions = asyncHandler(async (req: Request, res: Resp
     throw new AppError('URL and title are required', 400);
   }
 
-  const suggestions = await groqAI.generateContentSuggestions( // CHANGED
+  const suggestions = await groqAI.generateContentSuggestions(
     url as string,
     title as string
   );

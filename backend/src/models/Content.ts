@@ -28,6 +28,8 @@ export interface IContent extends Document {
     author?: string;             // Content author
     siteName?: string;           // Source site name
   };
+
+  embedding?: number[];
   
   createdAt: Date;
   updatedAt: Date;
